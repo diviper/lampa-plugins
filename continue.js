@@ -36,9 +36,9 @@
     autoPlayTimeout: 10000,         // ms to wait for the source list to render
     autoPlayPoll: 400,              // ms between attempts to find the episode row
 
-    buttons: {                      // card page buttons per remembered method
-      online: '.view--online_mod, .view--online',
-      torrent: '.view--torrent'
+    buttons: {                      // card page buttons per remembered method, in priority order
+      online: ['.view--online_mod', '.view--online:not(.shots-view-button)'],
+      torrent: ['.view--torrent']
     },
     openDelay: 500,                 // ms, lets other plugins attach their buttons first
 
@@ -437,8 +437,16 @@
       if (!method || !CONFIG.buttons[method]) return;
 
       setTimeout(safe(function () {
-        var button = event.object.activity.render().find(CONFIG.buttons[method]).first();
-        if (!button.length) return;
+        var root = event.object.activity.render();
+        var selectors = CONFIG.buttons[method];
+        var button = null;
+
+        for (var i = 0; i < selectors.length; i++) {
+          var found = root.find(selectors[i]).first();
+          if (found.length) { button = found; break; }
+        }
+
+        if (!button) return;
 
         button.trigger('hover:enter');
 
